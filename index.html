@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<!--
+  TRG36 GDD Sheet — generated page (self-contained).
+  Do NOT edit by hand. Source of truth: design/gdd/gdd-sheet/gdd-sheet.md
+  Regenerate via slash command: /publish-gdd
+  Markers replaced at generation time: GDD_TITLE, GDD_GENERATED_AT, GDD_MARKDOWN (mỗi cái dạng HTML comment).
+-->
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GDD Sheet — Capybara Onsen Blast (TRG36 · `trg36-bubbleshoot`)</title>
+  <style>
+    :root {
+      --bg: #f4f7f9; --panel: #ffffff; --fg: #1f2730; --muted: #5b6b78;
+      --border: #dde5eb; --zebra: #f6f9fb; --th-bg: #eef4f7;
+      --accent: #0e9aa7; --accent-2: #1d7dd9; --accent-soft: #d8f0f1;
+      --code-bg: #eef2f5; --shadow: 0 1px 3px rgba(20,40,60,.08), 0 8px 24px rgba(20,40,60,.06);
+      --topbar-h: 56px;
+    }
+    html[data-theme="dark"] {
+      --bg: #0d1117; --panel: #161b22; --fg: #e6edf3; --muted: #9aa6b2;
+      --border: #2a3139; --zebra: #1a2027; --th-bg: #1d242c;
+      --accent: #2dd4bf; --accent-2: #58a6ff; --accent-soft: #15343a;
+      --code-bg: #1c232b; --shadow: 0 1px 3px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Apple Color Emoji", sans-serif;
+      line-height: 1.65; -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---- top bar ---- */
+    .topbar {
+      position: sticky; top: 0; z-index: 50; height: var(--topbar-h);
+      display: flex; align-items: center; gap: 12px; padding: 0 18px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #fff; box-shadow: var(--shadow);
+    }
+    .topbar .brand { font-weight: 700; font-size: 1.02rem; letter-spacing: .2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar .spacer { flex: 1; }
+    .topbar button {
+      background: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.35);
+      border-radius: 8px; padding: 6px 11px; font-size: .85rem; cursor: pointer; transition: background .15s;
+    }
+    .topbar button:hover { background: rgba(255,255,255,.32); }
+
+    /* ---- layout ---- */
+    .layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 0; }
+    .sidebar {
+      position: sticky; top: var(--topbar-h); align-self: start;
+      height: calc(100vh - var(--topbar-h)); overflow-y: auto;
+      border-right: 1px solid var(--border); background: var(--panel); padding: 18px 12px;
+    }
+    .sidebar .toc-title { font-size: .72rem; text-transform: uppercase; letter-spacing: .12em;
+      color: var(--muted); margin: 4px 10px 10px; font-weight: 700; }
+    .sidebar nav a {
+      display: block; padding: 6px 10px; margin: 1px 0; border-radius: 7px;
+      color: var(--muted); text-decoration: none; font-size: .9rem; line-height: 1.35;
+      border-left: 3px solid transparent; transition: background .12s, color .12s;
+    }
+    .sidebar nav a:hover { background: var(--accent-soft); color: var(--fg); }
+    .sidebar nav a.lvl-3 { padding-left: 24px; font-size: .84rem; }
+    .sidebar nav a.active { background: var(--accent-soft); color: var(--accent);
+      border-left-color: var(--accent); font-weight: 600; }
+
+    main { min-width: 0; }
+    #content { max-width: 940px; margin: 0 auto; padding: 30px 26px 60px; }
+
+    /* ---- typography ---- */
+    h1, h2, h3, h4 { line-height: 1.25; scroll-margin-top: calc(var(--topbar-h) + 14px); position: relative; }
+    h1 { font-size: 1.95rem; margin: .2em 0 .6em; padding-bottom: .35em; border-bottom: 2px solid var(--border); }
+    h2 { font-size: 1.45rem; margin-top: 2em; padding-bottom: .3em; border-bottom: 1px solid var(--border); }
+    h3 { font-size: 1.18rem; margin-top: 1.6em; color: var(--accent); }
+    h4 { font-size: 1.02rem; margin-top: 1.3em; }
+    .anchor { position: absolute; left: -0.9em; opacity: 0; text-decoration: none;
+      color: var(--accent); font-weight: 400; }
+    h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { opacity: .6; }
+    a { color: var(--accent-2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    p { margin: .7em 0; }
+    hr { border: 0; border-top: 1px solid var(--border); margin: 2.2em 0; }
+    strong { color: var(--fg); }
+
+    code { background: var(--code-bg); padding: .12em .42em; border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Consolas, monospace; font-size: .86em; }
+    pre { background: var(--code-bg); padding: 14px 16px; border-radius: 10px; overflow: auto;
+      border: 1px solid var(--border); }
+    pre code { background: none; padding: 0; }
+    blockquote { margin: 1.1em 0; padding: .6em 1.1em; color: var(--muted);
+      border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
+    blockquote p { margin: .3em 0; }
+
+    /* ---- tables ---- */
+    .table-wrap { overflow-x: auto; margin: 1.1em 0; border: 1px solid var(--border);
+      border-radius: 10px; box-shadow: var(--shadow); background: var(--panel); }
+    table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+    th, td { padding: 9px 13px; text-align: left; vertical-align: top;
+      border-bottom: 1px solid var(--border); }
+    th { background: var(--th-bg); font-weight: 600; position: sticky; top: 0;
+      white-space: nowrap; }
+    tbody tr:nth-child(even) { background: var(--zebra); }
+    tbody tr:hover { background: var(--accent-soft); }
+    td:first-child, th:first-child { padding-left: 16px; }
+
+    /* ---- mermaid ---- */
+    pre.mermaid { background: transparent; border: 0; text-align: center; cursor: zoom-in;
+      padding: 6px; }
+    pre.mermaid svg { max-width: 100%; height: auto; }
+    .mm-hint { display: block; text-align: center; color: var(--muted);
+      font-size: .76rem; margin-top: -4px; }
+
+    /* ---- mermaid zoom modal ---- */
+    #mm-modal { position: fixed; inset: 0; z-index: 100; display: none;
+      background: rgba(8,14,20,.82); padding: 24px; cursor: zoom-out; }
+    #mm-modal.open { display: flex; align-items: center; justify-content: center; }
+    #mm-modal .inner { background: var(--panel); border-radius: 12px; padding: 18px;
+      max-width: 96vw; max-height: 92vh; overflow: auto; box-shadow: var(--shadow); cursor: default; }
+    #mm-modal svg { width: auto; height: auto; }
+
+    .gen-footer { max-width: 940px; margin: 0 auto; padding: 10px 26px 40px;
+      color: var(--muted); font-size: .82rem; border-top: 1px dashed var(--border); }
+
+    /* ---- responsive ---- */
+    @media (max-width: 880px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; max-height: 38vh; border-right: 0;
+        border-bottom: 1px solid var(--border); }
+      #content { padding: 22px 16px 50px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">GDD Sheet — Capybara Onsen Blast (TRG36 · `trg36-bubbleshoot`)</span>
+    <span class="spacer"></span>
+    <button id="theme-btn" type="button" title="Đổi sáng/tối">🌙 Theme</button>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="toc-title">Mục lục</div>
+      <nav id="toc"></nav>
+    </aside>
+    <main>
+      <article id="content"><p>Đang render…</p></article>
+      <footer class="gen-footer">Generated 2026-06-19 · nguồn <code>design/gdd/gdd-sheet/gdd-sheet.md</code> · regenerate bằng <code>/publish-gdd</code></footer>
+    </main>
+  </div>
+
+  <div id="mm-modal"><div class="inner"></div></div>
+
+  <!-- Markdown nguyên văn. type="text/markdown" => browser KHÔNG thực thi, an toàn với < > ${} ` -->
+  <script id="md" type="text/markdown"># GDD Sheet — Capybara Onsen Blast (TRG36 · `trg36-bubbleshoot`)
+
+> GDD trình bày theo format **sheet 7 mục**, độ sâu **trung gian** (dev + designer dùng nhanh).
+> Grounded 100% từ code `Unity/trg36-bubbleshoot/Assets/Scripts` + [gdd.md](../gdd.md) — chốt **2026-06-19**.
+> Bản chuẩn rule 6-section vẫn là [../gdd.md](../gdd.md) (theo [.claude/rules/design-docs.md](../../../.claude/rules/design-docs.md)). Sửa cơ chế → cập nhật **cả hai**.
+
+## Mục lục
+
+1. [Tổng quan dự án (Overview)](#1-tổng-quan-dự-án-overview)
+2. [Vòng lặp cốt lõi (Core Gameplay Loop)](#2-vòng-lặp-cốt-lõi-core-gameplay-loop)
+3. [Cơ chế gameplay (Game Mechanics)](#3-cơ-chế-gameplay-game-mechanics)
+4. [Quy tắc thiết kế màn chơi (Level Design Rules)](#4-quy-tắc-thiết-kế-màn-chơi-level-design-rules)
+5. [UI/UX & luồng game (User Flow)](#5-uiux--luồng-game-user-flow)
+6. [Danh sách bóng, tương tác & cơ chế](#6-danh-sách-bóng-tương-tác--cơ-chế)
+7. [Hệ thống tiền tệ & cân bằng tiền](#7-hệ-thống-tiền-tệ--cân-bằng-tiền)
+
+---
+
+## 1. Tổng quan dự án (Overview)
+
+| Mục | Nội dung |
+|---|---|
+| **Tên game** | Capybara Onsen Blast (`productName`) — repo `trg36-bubbleshoot` |
+| **Thể loại** | Hyper-casual bubble shooter 3D, hex grid, match-3, portrait mobile |
+| **Engine** | Unity 6 (`6000.1.17f1`), URP |
+| **Namespace** | `TRG36.Bubbleshoot` |
+| **Theme** | Suối nước nóng (onsen) Nhật — capybara ngâm tắm, đá tắm, mái gỗ, đèn lồng, yuzu nổi |
+| **Hook** | Bắn bóng → match → cụm nổ + rơi xuống mặt nước onsen tạo splash ASMR; mỗi loại bóng đặc biệt là một twist puzzle |
+| **One-liner** | "Bắn bóng thư giãn trong suối nước nóng cùng capybara — pop, splash, lặp lại" |
+| **Emotional target** | Satisfying + Cozy (ASMR): pop giòn + ripple nước + steam + chain reaction → trance state sau 2-3 phút |
+| **Platform** | Android APK (soft-launch); iOS = follow-up |
+| **Min / Target SDK** | API 24 (Android 7.0) / API 34 |
+| **Orientation** | Portrait (khoá) |
+| **Target FPS** | 60 (chấp nhận ≥45 trên mid-tier Snapdragon 7-series) |
+| **Adaptive Quality** | 3 tier Low/Medium/High auto-detect RAM/GPU/CPU lúc boot (renderScale 0.6/0.8/1.0, MSAA off/off/2x, Bloom off/Quarter/Half) |
+| **Session** | 3-5 phút/lượt (tune theo shotLimit + grid size) |
+| **Quy mô nội dung** | 200 levels · 8 màu cơ bản · 12 cơ chế bóng đặc biệt đã build (16 mã định nghĩa) · 4 booster · economy coins + sao 1-3★ |
+| **Player verb** | Aim-and-shoot (kéo-thả → nhả tay), aim tuyệt đối (tap & drag như nhau) |
+| **Trạng thái** | Core gameplay slice ĐÃ implement đầy đủ; art/VFX đang dùng placeholder material |
+
+---
+
+## 2. Vòng lặp cốt lõi (Core Gameplay Loop)
+
+```mermaid
+flowchart TD
+    A["1. AIM — chạm & giữ, launcher xoay<br/>aim-line phản xạ ≤2 tường + preview ghost + highlight"] --> B["2. LAUNCH — nhả tay, đạn kinematic bay theo path<br/>xuyên & vỡ Soap dọc đường"]
+    B --> C{"3. SNAP — tới ô cuối"}
+    C -->|kề Spike| X1["Đạn huỷ · MẤT LƯỢT"]
+    C -->|không target| X2["Bay hết path · Expire · MẤT LƯỢT"]
+    C -->|đặt vào grid| D["4. DIRECT HIT — special đâm trực tiếp<br/>Unknown reveal / Transverse / Bomb chain"]
+    D --> E{"5. MATCH BFS<br/>cụm cùng màu"}
+    E -->|≥3| F["Pop debris + adjacent-hit pass + Egg-collect"]
+    E -->|<3| W["WHIFF + adjacent/Egg pass"]
+    F --> G["6. CONDITIONAL PHYSICS<br/>orphan drop + small-cluster drop → splash"]
+    W --> G
+    G --> H["7. PACING — clear hàng → tiến 1 nấc<br/>whiff → pushback · Top_Wall bám last row"]
+    X1 --> H
+    X2 --> H
+    H --> I{"8. WIN / LOSE<br/>defer 1 frame"}
+    I -->|đạt goal| WIN["WIN — khoá input, delay 2s, màn win"]
+    I -->|hết lượt / dead-zone| LOSE["LOSE"]
+    I -->|còn lượt| A
+```
+
+| Bước | Tên | Mô tả | Hệ thống / Code |
+|---|---|---|---|
+| 1 | **Aim** | Chạm & giữ: launcher xoay trỏ thẳng tới vị trí ngón tay (aim tuyệt đối). Aim-line phản xạ ≤2 tường + preview ghost (alpha 0.4) tại ô đích. Bắn cột trống chạm Top_Wall → snap vào hàng cao nhất còn bóng. Highlight realtime bóng bị đâm + cụm match ≥3 dự đoán. | AimController, Launcher, RaycastPredictor, AimHighlighter, MatchDetector.FindClusterVirtual |
+| 2 | **Launch** | Nhả tay: đạn kinematic, bay theo path precompute (zero-alloc Update), layer=Default. Bay XUYÊN mọi Soap **và SoapPlus** (đều trong suốt); mỗi cái vỡ khi đạn lướt qua + re-check orphan ngay (SoapPlus vỡ → +3 lượt). Hàng đợi tiến: next glide lên current (~0.1s), spawn next mới. | BubbleProjectile, SpecialReactor.BurstSoap, PhysicsActivator.SweepOrphansNow, LauncherQueue |
+| 3 | **Snap** | Tới ô cuối: kề Spike → đạn huỷ mất lượt; đâm Egg → thu trước khi đặt rồi match bình thường; không target → Expire (mất lượt); ngược lại đặt vào hex grid, layer=Static_Bubble. Ripple juice lan ~3 ring (auto tắt máy Low). | GameEvents.RaiseBubbleSnapped, SnapRippleAnimator, QualityManager |
+| 4 | **Direct hit** | Trước khi công bố snap, nếu đạn đâm trực tiếp special: Unknown reveal / Transverse quét hàng / **Bomb** nổ vòng + chain. (Egg đã thu ở bước 3; Soap & SoapPlus đã vỡ ở bước 2.) | SpecialReactor.ResolveDirectHit, ReactAdjacentToShot |
+| 5 | **Match (BFS)** | BFS cụm cùng màu từ ô snap. Cụm ≥3 → TwoColor giáng cấp, bóng thường pop thành debris, rồi **adjacent-hit pass** (Unknown reveal / ColorChange nhuộm — phản ứng mọi cụm kề) + **shot-adjacent pass** (6 ô kề ô đạn: thu Egg + chip Snow/SnowPlus + Transverse + Bomb). Cụm <3 → whiff. | MatchDetector, SpecialReactor.React + ReactAdjacentToShot, GameEvents.RaiseClusterMatched / RaiseWhiff |
+| 6 | **Conditional physics** | Orphan drop (mất kết nối hàng neo trần → debris) + small-cluster auto-drop (<3 chạm hàng neo trên cùng → force-drop). Debris tumble xuống launcher, bounce tường, splash mặt nước, despawn ở kill-zone. | PhysicsActivator, ClusterPopSequencer, OrphanDetector |
+| 7 | **Pacing** | Clear sạch 1 hàng → camera/launcher tiến 1 nấc (capy wheek). Whiff → grid pushback 1 đường kính. Top_Wall luôn bám ngay sau hàng cao nhất còn bóng. | PacingController |
+| 8 | **Win / Lose** | Defer 1 frame để physics settle. Đạt goal → win (khoá input ngay, delay ăn mừng 2s rồi hiện màn win). Hết lượt → lose. Dead-zone detector song song. | ShotCounter, DeadZoneDetector, GameStateMachine |
+
+---
+
+## 3. Cơ chế gameplay (Game Mechanics)
+
+| Cơ chế | Mô tả | Tham số chính | Code |
+|---|---|---|---|
+| **Hex grid** | Odd-row offset, row 0 = đáy (gần launcher), row Height-1 = đỉnh (ceiling = hàng neo). Build cao hơn level 1 lượng launcher-buffer (vùng đáp trống). | columns 23 (5-40), height 1-60 | HexGrid, HexGridRuntime |
+| **Aim & predict** | Raycast phản xạ `R=I-2(I·N)N` tối đa 2 nảy tường. Aim tuyệt đối (tap=drag). **Soap & SoapPlus trong suốt** với tia. Mỗi đoạn cast gom TẤT CẢ hit (`SphereCastNonAlloc`) + sort gần→xa → bỏ qua soap, lấy hit cứng đầu tiên (tránh xuyên nhầm bóng chạm sau soap). Chạm Top_Wall → ô trống gần nhất trên last row (cột theo X, đúng parity). | angleLimit ±75°, maxBounce 2, maxDistance 100, castRadius 0.2, segmentHits buffer 32 | RaycastPredictor, AimController, Launcher |
+| **Kinematic flight** | Đạn isKinematic, bay theo path tiền tính (copy buffer, zero-alloc). Không raycast giữa chừng → 0 ghost collision khi FPS drop. | speed 15 u/s (DebugSpeedOverride static), fireCooldown 0.12s | BubbleProjectile |
+| **Snap to grid** | Snap khi tới ô đích → gán (Row,Col), layer Static_Bubble, raise OnBubbleSnapped. | snap epsilon ~0.01 | BubbleProjectile, GameEvents |
+| **Match BFS** | Quét 6 ô láng giềng cùng màu từ ô snap. TwoColor match cả 2 màu; obstacle không bao giờ match. | match threshold 3 | MatchDetector |
+| **TwoColor demote** | Match lần 1: giáng cấp xuống bóng thường (BASIC) màu còn lại, vẫn trên grid. Lần 2 mới pop. | param = màu phụ | SpecialReactor, Bubble |
+| **Conditional physics** | Vật lý chỉ kích hoạt khi cụm ≥3. Bóng mất điểm tựa → layer Falling_Debris, useGravity, va môi trường + nước. Y < destroyY → despawn. | explosion force/radius/upward 6/3/0.5; pop down/cam/side/spin 7/4/2.5/1.5; destroyY -5, popExitY -3 | PhysicsActivator, ClusterPopSequencer |
+| **Pacing** | Clear row → forward propulsion (Lerp camera+launcher + shake). Whiff → pushback 1 đường kính. Hậu-match slide chậm hơn để debris release xong. | topWallGapRows 1, moveEase curve | PacingController |
+| **Top_Wall tracking** | Collider/visual Top_Wall luôn bám ngay sau hàng cao nhất còn bóng, cập nhật sau mỗi snap/clear → bóng bắn cột trống snap vào last row thay vì bay tới trần tĩnh. | topWallGapRows 1 (đường kính) | PacingController |
+| **Smart spawn color** | Mỗi bóng mới chỉ chọn màu đang tồn tại & match được. Chấm eat-potential trên frontier bắn-tới-được (loại pocket kín). Bốc theo softmax có difficulty bias. Solvability floor chống deadlock. | orphanWeight 0.5, biasSharpness 2, difficultyCurve 2, solvabilityFloor 0.35, reachabilityAware true, repeatPenalty 0 | SpawnColorPlanner, LauncherQueue |
+| **Launcher queue** | Giữ current (sắp bắn) + next. Bắn: next glide lên current bằng animation (~0.1s, local-space), next mới spawn ngay (an toàn rapid-fire). Swap đổi chỗ current↔next. | promoteDuration 0.1s | LauncherQueue |
+| **WYSIWYG color lock** | Màu current khoá vĩnh viễn từ lúc hiện ra (không tự đổi). Chỉ next re-validate nếu màu biến mất khỏi tường; next khoá ngay khi promote lên current. | — | LauncherQueue, SpawnColorPlanner |
+| **Win/Lose modes** | Mode 0 AllEliminate (grid trống) · Mode 2 CollectGems (thu hết gem/egg). Lose: out-of-shots HOẶC dead-zone > buffer. Win celebration delay 2s (khoá input, animation chạy). SoapPlus rời grid → `AddShots(+3)` (tăng shotLimit, HUD refresh qua OnShotLimitChanged). | mode 0/2, winCelebrationDelay 2s, deadZone bufferSeconds 1.5s, soapPlusBonusShots 3 | ShotCounter, DeadZoneDetector |
+| **Resolve order / shot** | 0 Soap/SoapPlus pass-through (vỡ in-flight; SoapPlus +3 lượt) → 1 Spike check → 1b Egg direct collect → 2 Snap → 3 Direct-hit → 4 Match BFS → 5 Adjacent-hit (Unknown/ColorChange) + shot-adjacent (Egg/Snow/Bomb) → 6 Bomb detonation + chain → 6b Egg-hit whiff cleanup → 7 Cobweb release + Orphan/small-cluster drop → 8 Pacing → 9 Win/Lose (defer 1 frame). | — | SpecialReactor, PhysicsActivator, ShotCounter |
+| **ĐANG TREO (chưa làm)** | Cascade dây chuyền: sau pop/giáng cấp/clear, các ô đổi trạng thái chưa được tính match lại trong cùng lượt. | — | — |
+
+---
+
+## 4. Quy tắc thiết kế màn chơi (Level Design Rules)
+
+| Quy tắc | Giá trị / Mô tả |
+|---|---|
+| **Tổng số level** | 200 levels (`Resources/Levels/Level_01..200.json`) |
+| **Grid width** | 23 cột (fixed) — hex offset rows, cần biên góc ngắm lớn để với mép |
+| **Grid height** | Variable per-level 1-60 (đọc từ chiều cao ảnh nguồn) |
+| **Quy ước hàng** | row 0 = đáy (gần launcher), row Height-1 = đỉnh = ceiling/hàng neo. `gridRows[0]` = đỉnh-ảnh → map xuống grid row Height-1. Inversion: `gridRow = (height-1-row) + buffer` |
+| **Launcher buffer** | Rows trống phía đáy làm vùng đáp, build cao hơn level |
+| **Win modes** | mode 0 = AllEliminate (clear sạch grid) · mode 2 = CollectGems (thu hết gem/egg) |
+| **shotLimit distribution** | Dataset: 80% level = 25 shots, range 8-30. Per-level `LevelData.shotLimit` |
+| **Difficulty distribution** | 187 level = 0 (normal), 13 level = 8 (hard, late-game). Hard threshold = difficulty ≥ 5. defaultDifficulty 5 khi =0 |
+| **Color pool theo difficulty** | Level 1-3: 4 màu (R/B/Y/G) · Level 4-7: 5-6 màu · Level 8+: 7-8 màu. `activeColors[]` auto-detect từ ảnh, feed smart-spawn |
+| **RANDOM sentinel** | Mã 9 trong gridRows = resolve thành 1 màu ngẫu nhiên trong activeColors lúc build (không bake) |
+| **Định dạng level data** | `gridRows[]` (mã màu space-separated) + `specials[]` overlay (col,row,code,param) + `activeColors[]` + shotLimit + mode + difficulty + `stars[3]` + `orderColors[]` |
+| **Tier buckets (Menu debug)** | T0 Plain/Random · T1 Two-color/Obstacle · T2 Gem/Egg · T3 Snow/Bomb · T4 Soap/Mystic · Cobweb (/5) · CollectGems — phân nhóm 200 level theo feature tier |
+| **orderColors** | Nếu có: phát đúng dãy màu MỘT LẦN theo thứ tự đầu level rồi mới bật smart spawn |
+| **Star thresholds per-level** | `LevelData.stars[3]` = 3 ngưỡng điểm tăng dần cho 1★/2★/3★ (cả 200 level đều có) |
+| **Editor tooling** | LevelImageImporter (`Tools > Bubble Shooter > Generate Level from Image`): PNG 23×H palette exact-match → JSON. Aseprite hex-aware template vẽ odd-row offset ½ ô. Không ship trong build |
+| **Anchor / Cobweb** | Hàng neo = row Height-1 (ceiling). Bóng có Cobweb (/5) làm điểm neo lơ lửng: cụm dính qua nó không rụng dù đứt trần |
+
+---
+
+## 5. UI/UX & luồng game (User Flow)
+
+```mermaid
+flowchart LR
+    Splash["🟢 Splash<br/>logo + capy silhouette"] -->|auto delay| Menu
+    Menu["🏠 Menu<br/>Play Level X · capy idle"] -->|Play| HUD
+    Menu -->|Settings| Settings
+    HUD["🎮 HUD (in-game)<br/>score · shots · goal · coins · booster"] -->|Pause btn| Pause
+    Pause["⏸ Pause<br/>steam overlay"] -->|Resume| HUD
+    Pause -->|Settings| Settings
+    Pause -->|Quit| Menu
+    Settings["⚙ Settings<br/>SFX · Music · Haptic · Quality"] -->|Back| Menu
+    HUD -->|win / lose| GameOver
+    GameOver["🏁 Game Over<br/>WIN: score+sao+coin · LOSE: lý do"] -->|Restart| HUD
+    GameOver -->|Next Level · chỉ WIN| HUD
+    GameOver -->|Menu| Menu
+```
+
+| Màn hình | Mục đích | Nội dung hiển thị | Nút / Điều hướng | Code |
+|---|---|---|---|---|
+| **Splash** | Branding mở app | Logo + version + capybara silhouette | Auto-close → Menu (sau delay) | SplashScreen |
+| **Menu** | Điểm vào chính | Title + dòng "Play Level X" (maxLevelUnlocked) + capybara idle blink | Play → load level cao nhất chưa clear; Settings; (Debug next level) | MenuScreen |
+| **HUD** (in-game) | Trạng thái realtime | Score (top-left), Shots Used/Limit, gem/goal count, coins, next bubble preview, nút booster Blast/Magic/Bomb/ChangeColor + badge, thanh Bomb charge | Pause, Swap launcher, arm/dùng booster | HudScreen |
+| **Pause** | Tạm dừng | Background mờ + steam overlay | Resume, Restart, Quit-to-Menu, (Settings) | PauseScreen |
+| **Settings** | Tuỳ chỉnh | Toggle SFX, Music, Haptic; Quality (manual/auto — chưa wire UI override) | Back → Menu | SettingsScreen |
+| **Game Over** | Kết thúc level | WIN: Level Cleared + score + high score + shots used/limit + sao 1-3★ + coin reward. LOSE: Failed + lý do (OutOfShots/DeadZone) | Restart → level hiện tại; Next Level (chỉ win) → level+1; Menu | GameOverScreen, GameOverListener |
+| **Kiến trúc UI** | Event-driven, không poll | Mọi refresh từ GameEvents (OnScoreChanged, OnBubbleSnapped, OnGemProgressChanged, OnBoosterInventoryChanged, OnBombChargeChanged…) | Dialog pool ObjectPool tái dùng, stack sort-order auto; mọi screen có back/forward path (không dead-end) | GameEvents, MenuManager |
+
+---
+
+## 6. Danh sách bóng, tương tác & cơ chế
+
+### 6.1 Bảng màu cơ bản (8 màu + EMPTY)
+
+Cân bằng color wheel: 4 warm (R/O/Y/Pi) + 4 cool (G/T/B/Pu). Hex từ `Editor/F03_BubbleAssetCreator.cs`.
+
+| Mã | Màu | Hex | Wheel | Nhóm |
+|---|---|---|---|---|
+| 1 | Red | `#E63946` | 0° | warm |
+| 2 | Orange | `#F77F2B` | 30° | warm |
+| 3 | Yellow | `#F4D35E` | 60° | warm |
+| 4 | Green | `#06A77D` | 140° | cool |
+| 5 | Teal | `#16C5C0` | 180° | cool |
+| 6 | Blue | `#1D7DD9` | 220° | cool |
+| 7 | Purple | `#9B5DE5` | 280° | cool |
+| 8 | Pink | `#F49AC2` | 330° | warm |
+| 0 | Empty | — | — | ô trống |
+| 9 | RANDOM (sentinel) | — | — | resolve màu ngẫu nhiên trong activeColors lúc build |
+
+### 6.2 Bóng đặc biệt (`SpecialBallCode`)
+
+| Tier | Tên / Code | Mã | Match? | Cách bị xoá | Tương tác đặc biệt | Trạng thái |
+|---|---|---|---|---|---|---|
+| T1 | Two-Color / Double `TwoColor` | 1 | 1 trong 2 màu (chính+phụ) | Match 2 lần: lần 1 giáng cấp xuống bóng thường màu còn lại, lần 2 pop | param = màu phụ; shader two-tone (ADVANCE set) | ✅ Implemented |
+| T1 | Metal / Stone `Stone` | 2 | Không | Chỉ rơi (orphan) — không pop bằng match | Bất hoại; Bomb blast vẫn phá được | ✅ Implemented |
+| T1 | Spike `Spike` | 3 | Không | Rơi (orphan) | **HAZARD**: đạn đáp vào ô kề Spike → đạn huỷ, MẤT LƯỢT, không attach | ✅ Implemented |
+| T2 | Gem (có màu) `Gem` | 4 | Có (bình thường) | Pop khi match (hoặc rơi) | Collectible — đếm vào goal CollectGems | ✅ Implemented |
+| T2 | Egg `Egg` | 5 | Không (no chain egg→egg) | Rời grid khi: kề ô đạn vừa đến / mất neo / đạn đâm trực tiếp / dính bomb / Transverse | Collectible CollectGems; thu bằng bắn cạnh, đâm trực tiếp, bomb, Transverse | ✅ Implemented |
+| T3 | Snow / Ice `Snow` | 6 | Không | 1 hit → vỡ, **XOÁ HẲN** (không để lại bóng) | **CHỈ phản ứng khi ô đạn bắn tới nằm kề bên** (1/6 neighbor ô đạn), KHÔNG vỡ vì cụm xa match; Bomb blast phá thẳng | ✅ Implemented |
+| T3 | SnowPlus (băng dày) `SnowPlus` | 7 | Không | 2 hit (đều phải kề ô đạn): hit đầu **swap thành Snow mới** (đổi visual thick→thin), hit sau vỡ → **XOÁ HẲN** | Cùng luật "chỉ kề ô đạn" như Snow; dedupe 1 hit/lượt; không bao giờ rơi ở hit đầu | ✅ Implemented |
+| T3 | Bomb `Bomb` | 8 | Không | Direct hit hoặc dính blast bomb khác | Nổ vòng hex: xoá MỌI thứ quanh (kể cả Stone/Spike/Snow) + chain sang **bomb kề** (SoapPlus KHÔNG còn chain) | ✅ Implemented |
+| T4 | Soap / Transparent `Soap` | 9 | Không | Đạn bay XUYÊN qua → vỡ (chỉ xoá chính nó, no chain) | Trong suốt với tia ngắm; đạn snap ở terminator kế tiếp; vẫn làm điểm neo khi chưa bắn | ✅ Implemented |
+| T4 | SoapPlus / BubblePlus `SoapPlus` | 10 | Không | Đạn bay XUYÊN qua → vỡ **như Soap** (chỉ xoá chính nó, no chain, no nổ vòng) | Trong suốt với tia ngắm (y như Soap); **MỖI lần rời grid (bắn vỡ / bomb / orphan) → +3 lượt shot** (`_soapPlusBonusShots`) | ✅ Implemented |
+| T4 | Mystic Ring / SelfChange `SelfChange` | 11 | Có (match màu hiện tại) | Pop khi match đúng màu hiện tại | Mọi SelfChange chung 1 màu, tự đổi màu mỗi lượt bắn (LateUpdate) | ✅ Implemented |
+| T5 | Cobweb / Spider-Web `Cobweb` | 16 (/5) | Base giữ nguyên màu + luật match | Web gỡ khi: ball chủ rời lưới HOẶC cả 6 ô kề ball-web đều trống | Overlay trên BẤT KỲ ball; làm ĐIỂM NEO lơ lửng (cụm dính không rụng dù đứt trần) | ✅ Implemented |
+| T5 | Mister / Unknown `Unknown` | 12 | Không (khi còn veiled) | Reveal khi cụm kề pop hoặc đạn đâm trực tiếp → thành bóng màu | param = màu ẩn (RANDOM=9 → roll lúc build) | ⬜ Định nghĩa — chưa build |
+| T5 | Foggy / ColorChange `ColorChange` | 13 | Không (tới khi nhuộm) | Hấp thụ màu cụm kề pop → thành màu đó rồi match | Bỏ qua whiff | ⬜ Định nghĩa — chưa build |
+| T5 | Lightning / Row-Blast `Transverse` | 14 | Không | Direct hit → clear toàn bộ bóng trên hàng (offset-row) | No chain; explosion-like | ⬜ Định nghĩa — chưa build |
+| T5 | Rune `Rune` | 15 | Có (bình thường) | Pop khi match | Placeholder no-op (rune-on-pop không còn spec) | ⬜ Placeholder |
+
+---
+
+## 7. Hệ thống tiền tệ & cân bằng tiền
+
+### 7.1 Tiền tệ & collectible
+
+| Hạng mục | Chi tiết | Giá trị / Công thức | Ghi chú |
+|---|---|---|---|
+| **Coins** (soft currency) | Tiền tệ duy nhất | `UserData.coins` (persist qua SaveManager) | HUD hiển thị; Wallet.Grant/TrySpend |
+| Nguồn coins (source) | Thưởng khi WIN level | first-clear + replay (xem 7.2) | Chưa có IAP; debug menu cấp coins trong slice |
+| Tiêu coins (sink) | Mua booster | Blast 50 · Magic 80 · Bomb 120 · ChangeColor 30 | BoosterConfig.PriceOf |
+| **Gems/Egg** (collectible, không phải currency) | Goal mode 2 | thu hết `CountGems()==0` → win | GemProgressTracker, OnGemProgressChanged |
+
+### 7.2 Sao (1-3★) & coin thưởng
+
+| Hạng mục | Chi tiết | Giá trị / Công thức |
+|---|---|---|
+| Sao — trục Score | So `score` với `LevelData.stars[3]` | scoreStar theo ngưỡng tăng dần 1★/2★/3★ (cả 200 level) |
+| Sao — trục Efficiency | Tỉ lệ lượt chưa dùng `(shotLimit-shotsUsed)/shotLimit` | ≥0.5 → 3★ · ≥0.2 → 2★ · còn lại 1★ |
+| Sao — sàn tuyệt đối | Chặn 3★ ảo trên shotLimit nhỏ | minShotsLeftThree 3 · minShotsLeftTwo 1 |
+| **Sao — công thức cuối** | Lấy giá trị tốt hơn 2 trục | `stars = clamp(max(1, max(scoreStar, effStar)), 1, 3)` — WIN luôn ≥1★; lưu best-ever `levelStars[levelId]` |
+| **Coin — First clear** | Lần đầu clear | `BaseWinCoins + stars×CoinsPerStar + hardBonus` = 20 + stars×15 → **1★=35, 2★=50, 3★=65** |
+| Coin — Hard bonus | Bonus first-clear level khó | +HardClearBonusCoins (20) nếu difficulty ≥ 5 → **hard 3★ = 85** |
+| **Coin — Replay** (anti-farm) | Chơi lại level đã clear | `ReplayCoins + max(0, stars - prevBestStars)×CoinsPerStar` = 5 + chỉ thêm nếu cải thiện sao |
+| firstClear flag | Suy từ levelStars | `!levelStars.ContainsKey(levelId)` — win luôn tạo entry → presence ⇔ đã clear |
+
+### 7.3 Booster (price · unlock · cơ chế)
+
+| Booster | Dạng | Giá | Unlock | Hiệu ứng | Ghi chú |
+|---|---|---|---|---|---|
+| **Blast** | FIRED | 50 coins | Level 3 | Clear toàn HÀNG bóng tới (`targetCell.Row`) | KHÔNG tốn lượt |
+| **Magic** | FIRED | 80 coins | Level 6 | Phá bóng cùng màu bóng bắn trực diện, CHỈ trong viewport camera | Trượt/trúng colorless → REFUND |
+| **Bomb** | FIRED | 120 coins (hoặc charge) | Level 10 | Phá bán kính 2 ring hex (≤19 ô) quanh điểm tới | Charge bằng match-pop, cap 30 bóng (chargePerDebris 1), reset 0 mỗi level (không persist); chưa đầy → mua coins |
+| **ChangeColor** | INSTANT | free rồi 30 coins | Level 2 | Đổi màu current sang màu tối ưu (khác current & next) | Free 5 lần/level (reset mỗi level); không có màu matchable → no-op không tiêu |
+
+- **Booster chung:** không tốn lượt (không raise snap/expire → ShotCounter/Pacing/Match không chạy); vẫn bắn shot màu bình thường trong cùng lượt.
+- **Persist:** inventory (blastCount, magicCount) + coins lưu `UserData`. Bomb charge & ChangeColor free-count = runtime per-level (không lưu).
+
+### 7.4 Cân bằng & defer
+
+| Hạng mục | Nội dung |
+|---|---|
+| **Calibration** | Defaults calibrate theo 200-level dataset: shotLimit 80%=25 (8-30); difficulty 187 normal / 13 hard; booster 30-120 ↔ reward 35-85 (≈ giá 1-2 booster rẻ mỗi clear) |
+| **OUT (defer)** | Shop/purchase UI đầy đủ, IAP, nguồn coins thật, kéo-bóng-vào-thùng-rác tích charge, VFX coin bay. Wallet hiện là stub Spend/Grant |
+</script>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      function escapeHtml(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function escapeAttr(s) { return escapeHtml(s).replace(/"/g, "&quot;"); }
+      // GitHub-style slug (khớp anchor "#1-tổng-quan-..." viết tay trong Mục lục)
+      // Khớp thuật toán slug của GitHub: KHÔNG gộp space (bỏ '&' để lại 2 space => '--')
+      function slugify(text) {
+        return text.toLowerCase().trim()
+          .replace(/<[^>]+>/g, "")           // bỏ thẻ HTML
+          .replace(/[^\p{L}\p{N}\s-]/gu, "") // chỉ giữ chữ/số/space/-
+          .replace(/\s/g, "-");               // mỗi space => 1 hyphen (one-to-one)
+      }
+
+      var md = document.getElementById("md").textContent;
+      var used = {};
+      var renderer = new marked.Renderer();
+
+      renderer.heading = function (text, level, raw) {
+        var id = slugify(raw);
+        if (used[id] != null) { used[id]++; id = id + "-" + used[id]; } else { used[id] = 0; }
+        return '<h' + level + ' id="' + id + '">' +
+               '<a class="anchor" href="#' + id + '" aria-hidden="true">#</a>' +
+               text + '</h' + level + '>';
+      };
+      renderer.code = function (code, infostring) {
+        var lang = (infostring || "").trim().split(/\s+/)[0];
+        if (lang === "mermaid") {
+          return '<pre class="mermaid" data-src="' + escapeAttr(code) + '">' + escapeHtml(code) + "</pre>";
+        }
+        return "<pre><code>" + escapeHtml(code) + "</code></pre>";
+      };
+      // bọc table để cuộn ngang đẹp
+      renderer.table = function (header, body) {
+        return '<div class="table-wrap"><table><thead>' + header +
+               "</thead><tbody>" + body + "</tbody></table></div>";
+      };
+
+      marked.setOptions({ renderer: renderer, gfm: true, breaks: false, mangle: false, headerIds: false });
+      document.getElementById("content").innerHTML = marked.parse(md);
+
+      // ---- build TOC từ h2 + h3 ----
+      var toc = document.getElementById("toc");
+      var heads = document.querySelectorAll("#content h2, #content h3");
+      heads.forEach(function (h) {
+        var a = document.createElement("a");
+        a.href = "#" + h.id;
+        a.textContent = h.textContent.replace(/^#/, "").trim();
+        a.className = "lvl-" + (h.tagName === "H3" ? 3 : 2);
+        toc.appendChild(a);
+      });
+
+      // ---- scrollspy ----
+      var links = {};
+      toc.querySelectorAll("a").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+      var spy = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) {
+            Object.values(links).forEach(function (l) { l.classList.remove("active"); });
+            var cur = links[e.target.id];
+            if (cur) { cur.classList.add("active");
+              cur.scrollIntoView({ block: "nearest" }); }
+          }
+        });
+      }, { rootMargin: "-60px 0px -70% 0px" });
+      heads.forEach(function (h) { spy.observe(h); });
+
+      // ---- mermaid render + theme-aware re-render ----
+      function renderMermaid() {
+        var dark = document.documentElement.getAttribute("data-theme") === "dark";
+        document.querySelectorAll("pre.mermaid").forEach(function (el) {
+          el.removeAttribute("data-processed");
+          el.innerHTML = el.getAttribute("data-src");
+        });
+        mermaid.initialize({ startOnLoad: false, theme: dark ? "dark" : "default", securityLevel: "loose" });
+        mermaid.run({ querySelector: "pre.mermaid" }).then(function () {
+          document.querySelectorAll("pre.mermaid").forEach(function (el) {
+            if (!el.querySelector(".mm-hint")) {
+              var hint = document.createElement("small");
+              hint.className = "mm-hint"; hint.textContent = "↔ bấm để phóng to";
+              el.appendChild(hint);
+            }
+          });
+        }).catch(function (e) { console.error("mermaid:", e); });
+      }
+
+      // ---- mermaid zoom modal ----
+      var modal = document.getElementById("mm-modal");
+      var modalInner = modal.querySelector(".inner");
+      document.getElementById("content").addEventListener("click", function (ev) {
+        var pre = ev.target.closest("pre.mermaid");
+        if (!pre) return;
+        var svg = pre.querySelector("svg");
+        if (!svg) return;
+        modalInner.innerHTML = "";
+        modalInner.appendChild(svg.cloneNode(true));
+        modal.classList.add("open");
+      });
+      modal.addEventListener("click", function (ev) {
+        if (ev.target === modal) modal.classList.remove("open");
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") modal.classList.remove("open");
+      });
+
+      // ---- theme toggle (persist) ----
+      var btn = document.getElementById("theme-btn");
+      function applyTheme(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        btn.textContent = t === "dark" ? "☀️ Theme" : "🌙 Theme";
+        renderMermaid();
+      }
+      var stored = null;
+      try { stored = localStorage.getItem("gdd-theme"); } catch (e) {}
+      var initial = stored || ((window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light");
+      applyTheme(initial);
+      btn.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        try { localStorage.setItem("gdd-theme", next); } catch (e) {}
+        applyTheme(next);
+      });
+    })();
+  </script>
+</body>
+</html>
