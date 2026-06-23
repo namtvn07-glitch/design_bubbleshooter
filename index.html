@@ -166,7 +166,7 @@
   <section class="hero">
     <h1>GDD Sheet — Capybara Onsen Blast (TRG36 · `trg36-bubbleshoot`)</h1>
     <p class="tagline">Game Design Document · bản sheet 7 mục · grounded từ code</p>
-    <div class="meta"><span class="chip">📅 2026-06-19</span><span class="chip">Self-contained · GitHub Pages</span></div>
+    <div class="meta"><span class="chip">📅 2026-06-23</span><span class="chip">Self-contained · GitHub Pages</span></div>
   </section>
 
   <div class="layout">
@@ -176,7 +176,7 @@
     </aside>
     <main>
       <article id="content"><p>Đang render…</p></article>
-      <footer class="gen-footer">Generated 2026-06-19 · nguồn <code>design/gdd/gdd-sheet/gdd-sheet.md</code> · regenerate bằng <code>/publish-gdd</code></footer>
+      <footer class="gen-footer">Generated 2026-06-23 · nguồn <code>design/gdd/gdd-sheet/gdd-sheet.md</code> · regenerate bằng <code>/publish-gdd</code></footer>
     </main>
   </div>
 
@@ -261,7 +261,7 @@ flowchart TD
 | 2 | **Launch** | Nhả tay: đạn kinematic, bay theo path precompute (zero-alloc Update), layer=Default. Bay XUYÊN mọi Soap **và SoapPlus** (đều trong suốt); mỗi cái vỡ khi đạn lướt qua + re-check orphan ngay (SoapPlus vỡ → +3 lượt). Hàng đợi tiến: next glide lên current (~0.1s), spawn next mới. | BubbleProjectile, SpecialReactor.BurstSoap, PhysicsActivator.SweepOrphansNow, LauncherQueue |
 | 3 | **Snap** | Tới ô cuối: kề Spike → đạn huỷ mất lượt; đâm Egg → thu trước khi đặt rồi match bình thường; không target → Expire (mất lượt); ngược lại đặt vào hex grid, layer=Static_Bubble. Ripple juice lan ~3 ring (auto tắt máy Low). | GameEvents.RaiseBubbleSnapped, SnapRippleAnimator, QualityManager |
 | 4 | **Direct hit** | Trước khi công bố snap, nếu đạn đâm trực tiếp special: Unknown reveal / Transverse quét hàng / **Bomb** nổ vòng + chain. (Egg đã thu ở bước 3; Soap & SoapPlus đã vỡ ở bước 2.) | SpecialReactor.ResolveDirectHit, ReactAdjacentToShot |
-| 5 | **Match (BFS)** | BFS cụm cùng màu từ ô snap. Cụm ≥3 → TwoColor giáng cấp, bóng thường pop thành debris, rồi **adjacent-hit pass** (Unknown reveal / ColorChange nhuộm — phản ứng mọi cụm kề) + **shot-adjacent pass** (6 ô kề ô đạn: thu Egg + chip Snow/SnowPlus + Transverse + Bomb). Cụm <3 → whiff. | MatchDetector, SpecialReactor.React + ReactAdjacentToShot, GameEvents.RaiseClusterMatched / RaiseWhiff |
+| 5 | **Match (BFS)** | BFS cụm cùng màu từ ô snap. Cụm ≥3 → TwoColor giáng cấp, bóng thường pop thành debris, rồi **adjacent-hit pass** (Unknown reveal — phản ứng mọi cụm kề) + **shot-adjacent pass** (6 ô kề ô đạn: thu Egg + chip Snow/SnowPlus + **ColorChange nhuộm = màu đạn** + Transverse + Bomb). Cụm <3 → whiff. | MatchDetector, SpecialReactor.React + ReactAdjacentToShot, GameEvents.RaiseClusterMatched / RaiseWhiff |
 | 6 | **Conditional physics** | Orphan drop (mất kết nối hàng neo trần → debris) + small-cluster auto-drop (<3 chạm hàng neo trên cùng → force-drop). Debris tumble xuống launcher, bounce tường, splash mặt nước, despawn ở kill-zone. | PhysicsActivator, ClusterPopSequencer, OrphanDetector |
 | 7 | **Pacing** | Clear sạch 1 hàng → camera/launcher tiến 1 nấc (capy wheek). Whiff → grid pushback 1 đường kính. Top_Wall luôn bám ngay sau hàng cao nhất còn bóng. | PacingController |
 | 8 | **Win / Lose** | Defer 1 frame để physics settle. Đạt goal → win (khoá input ngay, delay ăn mừng 2s rồi hiện màn win). Hết lượt → lose. Dead-zone detector song song. | ShotCounter, DeadZoneDetector, GameStateMachine |
@@ -281,11 +281,11 @@ flowchart TD
 | **Conditional physics** | Vật lý chỉ kích hoạt khi cụm ≥3. Bóng mất điểm tựa → layer Falling_Debris, useGravity, va môi trường + nước. Y < destroyY → despawn. | explosion force/radius/upward 6/3/0.5; pop down/cam/side/spin 7/4/2.5/1.5; destroyY -5, popExitY -3 | PhysicsActivator, ClusterPopSequencer |
 | **Pacing** | Clear row → forward propulsion (Lerp camera+launcher + shake). Whiff → pushback 1 đường kính. Hậu-match slide chậm hơn để debris release xong. | topWallGapRows 1, moveEase curve | PacingController |
 | **Top_Wall tracking** | Collider/visual Top_Wall luôn bám ngay sau hàng cao nhất còn bóng, cập nhật sau mỗi snap/clear → bóng bắn cột trống snap vào last row thay vì bay tới trần tĩnh. | topWallGapRows 1 (đường kính) | PacingController |
-| **Smart spawn color** | Mỗi bóng mới chỉ chọn màu đang tồn tại & match được. Chấm eat-potential trên frontier bắn-tới-được (loại pocket kín). Bốc theo softmax có difficulty bias. Solvability floor chống deadlock. | orphanWeight 0.5, biasSharpness 2, difficultyCurve 2, solvabilityFloor 0.35, reachabilityAware true, repeatPenalty 0 | SpawnColorPlanner, LauncherQueue |
+| **Smart spawn color** | Mỗi bóng mới chỉ chọn màu đang tồn tại & match được. Chấm eat-potential (cluster + orphan-drop) trên frontier bắn-tới-được (loại pocket kín). **+special/objective chain bonus** (màu kề Bomb/SoapPlus/Transverse/Unknown/ColorChange/gem → lái chain & mục tiêu) **+breadth bonus** (số ô match được → ưu tiên màu nhiều chỗ đặt). Bốc theo softmax có difficulty bias. Solvability floor chống deadlock. Combo orphan-drop dùng chung `OrphanEval` với auto-test bot. | orphanWeight 0.5, biasSharpness 2, difficultyCurve 2, solvabilityFloor 0.35, reachabilityAware true, repeatPenalty 0, specialChainWeight 1.5, breadthWeight 0.1 | SpawnColorPlanner, LauncherQueue, OrphanEval |
 | **Launcher queue** | Giữ current (sắp bắn) + next. Bắn: next glide lên current bằng animation (~0.1s, local-space), next mới spawn ngay (an toàn rapid-fire). Swap đổi chỗ current↔next. | promoteDuration 0.1s | LauncherQueue |
 | **WYSIWYG color lock** | Màu current khoá vĩnh viễn từ lúc hiện ra (không tự đổi). Chỉ next re-validate nếu màu biến mất khỏi tường; next khoá ngay khi promote lên current. | — | LauncherQueue, SpawnColorPlanner |
 | **Win/Lose modes** | Mode 0 AllEliminate (grid trống) · Mode 2 CollectGems (thu hết gem/egg). Lose: out-of-shots HOẶC dead-zone > buffer. Win celebration delay 2s (khoá input, animation chạy). SoapPlus rời grid → `AddShots(+3)` (tăng shotLimit, HUD refresh qua OnShotLimitChanged). | mode 0/2, winCelebrationDelay 2s, deadZone bufferSeconds 1.5s, soapPlusBonusShots 3 | ShotCounter, DeadZoneDetector |
-| **Resolve order / shot** | 0 Soap/SoapPlus pass-through (vỡ in-flight; SoapPlus +3 lượt) → 1 Spike check → 1b Egg direct collect → 2 Snap → 3 Direct-hit → 4 Match BFS → 5 Adjacent-hit (Unknown/ColorChange) + shot-adjacent (Egg/Snow/Bomb) → 6 Bomb detonation + chain → 6b Egg-hit whiff cleanup → 7 Cobweb release + Orphan/small-cluster drop → 8 Pacing → 9 Win/Lose (defer 1 frame). | — | SpecialReactor, PhysicsActivator, ShotCounter |
+| **Resolve order / shot** | 0 Soap/SoapPlus pass-through (vỡ in-flight; SoapPlus +3 lượt) → 1 Spike check → 1b Egg direct collect → 2 Snap → 3 Direct-hit → 4 Match BFS → 5 Adjacent-hit (Unknown reveal) + shot-adjacent (Egg/Snow/ColorChange nhuộm=màu đạn/Transverse/Bomb) → 6 Bomb detonation + chain → 6b Egg-hit whiff cleanup → 7 Cobweb release + Orphan/small-cluster drop → 8 Pacing → 9 Win/Lose (defer 1 frame). | — | SpecialReactor, PhysicsActivator, ShotCounter |
 | **ĐANG TREO (chưa làm)** | Cascade dây chuyền: sau pop/giáng cấp/clear, các ô đổi trạng thái chưa được tính match lại trong cùng lượt. | — | — |
 
 ---
@@ -295,8 +295,9 @@ flowchart TD
 | Quy tắc | Giá trị / Mô tả |
 |---|---|
 | **Tổng số level** | 200 levels (`Resources/Levels/Level_01..200.json`) |
-| **Grid width** | 23 cột (fixed) — hex offset rows, cần biên góc ngắm lớn để với mép |
+| **Grid width** | Per-level 5-40 cột (hex offset rows). Bóng giãn lấp wall-to-wall: `BubbleDiameter = InnerWidth/(cột+0.5)` → cột ít = bóng to. Data hiện tại: 200 level 11 cột + Level_201 23 cột |
 | **Grid height** | Variable per-level 1-60 (đọc từ chiều cao ảnh nguồn) |
+| **Auto-center content** | Build tính bbox world-X các ô có bóng → `HexGrid.ContentOffsetX = CenterX − midpoint` để cụm **căn giữa playfield** mọi số cột (hết lệch trái/phải do stagger/thiết kế lệch). Toggle `_autoCenterContent` (default on) |
 | **Quy ước hàng** | row 0 = đáy (gần launcher), row Height-1 = đỉnh = ceiling/hàng neo. `gridRows[0]` = đỉnh-ảnh → map xuống grid row Height-1. Inversion: `gridRow = (height-1-row) + buffer` |
 | **Launcher buffer** | Rows trống phía đáy làm vùng đáp, build cao hơn level |
 | **Win modes** | mode 0 = AllEliminate (clear sạch grid) · mode 2 = CollectGems (thu hết gem/egg) |
@@ -379,7 +380,7 @@ Cân bằng color wheel: 4 warm (R/O/Y/Pi) + 4 cool (G/T/B/Pu). Hex từ `Editor
 | T4 | Mystic Ring / SelfChange `SelfChange` | 11 | Có (match màu hiện tại) | Pop khi match đúng màu hiện tại | Mọi SelfChange chung 1 màu, tự đổi màu mỗi lượt bắn (LateUpdate) | ✅ Implemented |
 | T5 | Cobweb / Spider-Web `Cobweb` | 16 (/5) | Base giữ nguyên màu + luật match | Web gỡ khi: ball chủ rời lưới HOẶC cả 6 ô kề ball-web đều trống | Overlay trên BẤT KỲ ball; làm ĐIỂM NEO lơ lửng (cụm dính không rụng dù đứt trần) | ✅ Implemented |
 | T5 | Mister / Unknown `Unknown` | 12 | Không (khi còn veiled) | Reveal khi cụm kề pop hoặc đạn đâm trực tiếp → thành bóng màu | param = màu ẩn (RANDOM=9 → roll lúc build) | ⬜ Định nghĩa — chưa build |
-| T5 | Foggy / ColorChange `ColorChange` | 13 | Không (tới khi nhuộm) | Hấp thụ màu cụm kề pop → thành màu đó rồi match | Bỏ qua whiff | ⬜ Định nghĩa — chưa build |
+| T5 | Foggy / ColorChange `ColorChange` | 13 | Không (tới khi nhuộm) | Hấp thụ **màu đạn** khi đạn ĐÁP KỀ → thành màu đó rồi match (cụm xa pop kề KHÔNG nhuộm) | Nhuộm cả trên match lẫn whiff (miễn đạn kề) | ✅ Implemented |
 | T5 | Lightning / Row-Blast `Transverse` | 14 | Không | Direct hit → clear toàn bộ bóng trên hàng (offset-row) | No chain; explosion-like | ⬜ Định nghĩa — chưa build |
 | T5 | Rune `Rune` | 15 | Có (bình thường) | Pop khi match | Placeholder no-op (rune-on-pop không còn spec) | ⬜ Placeholder |
 
